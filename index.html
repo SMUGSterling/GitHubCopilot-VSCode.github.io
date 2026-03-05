@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SMU • GitHub + VS Code Setup Walkthrough</title>
+  <meta name="description" content="Step-by-step setup: VS Code, GitHub account + SSO, GitHub Education, VS Code sign-in, opening a folder, and where to place agents.md." />
+  <style>
+    :root{
+      /* Catppuccin Latte (light mode) */
+      --bg:#eff1f5;
+      --panel:#ffffff;
+      --panel2:#e6e9ef;
+      --text:#4c4f69;
+      --muted:#5c5f77;
+      --dim:#6c6f85;
+      --border:#dce0e8;
+
+      --accent:#7287fd;
+      --accent2:#40a02b;
+      --warn:#df8e1d;
+
+      --shadow:0 4px 14px rgba(0,0,0,.08);
+      --radius:4px;
+    }
+
+    /* Automatic dark mode — Catppuccin Mocha */
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#1e1e2e;
+        --panel:#181825;
+        --panel2:#313244;
+        --text:#cdd6f4;
+        --muted:#bac2de;
+        --dim:#a6adc8;
+        --border:#313244;
+
+        --accent:#89b4fa;
+        --accent2:#a6e3a1;
+        --warn:#f9e2af;
+
+        --shadow:0 6px 18px rgba(0,0,0,.35);
+      }
+    }
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:var(--accent)}
+    a:hover{opacity:.9}
+
+    header{
+      padding: 40px 18px 22px;
+      position: sticky; top:0;
+      backdrop-filter: blur(10px);
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .wrap{max-width: 1020px; margin:0 auto;}
+    .hero{
+      display:flex; gap:18px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+    }
+    .title{
+      min-width: 260px;
+    }
+    h1{margin:0 0 6px; font-size: 28px; letter-spacing:.2px;}
+    .subtitle{margin:0; color:var(--muted); max-width: 680px}
+
+    .navrow{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-top: 14px;
+    }
+    .tabs{
+      display:flex; gap:6px; align-items:center;
+      padding: 6px;
+      border:1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      border-radius: 6px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    }
+    .tabbtn{
+      cursor:pointer; user-select:none;
+      border:1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 4px;
+      display:inline-flex; gap:8px; align-items:center;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .tabbtn:hover{background: rgba(255,255,255,.06); color: var(--text)}
+    .tabbtn.active{
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(114,135,253,.15);
+    }
+
+    .topbar{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .pill{
+      padding: 9px 12px; border:1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 6px; display:flex; align-items:center; gap:8px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.18);
+    }
+    .pill strong{font-weight:700}
+    .btn{
+      cursor:pointer; user-select:none;
+      border:1px solid var(--border);
+      background: var(--panel2);
+      color:var(--text);
+      padding: 9px 12px;
+      border-radius: 6px;
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .btn:hover{filter: brightness(1.05)}
+    .btn.secondary{
+      background: var(--panel2);
+      color: var(--text);
+      border:1px solid var(--border);
+    }
+    .btn.active{
+      border-color: rgba(34,197,94,.45);
+      background: linear-gradient(180deg, rgba(34,197,94,.20), rgba(34,197,94,.08));
+    }
+    .btn:active{transform: translateY(1px)}
+    .kbd{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; padding: 2px 6px; border:1px solid var(--border); border-radius: 6px; background: rgba(255,255,255,.06)}
+
+    main{padding: 24px 18px 60px;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px){
+      .grid{grid-template-columns: 1fr;}
+    }
+
+    .card{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid rgba(137,180,250,.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border: 1px solid var(--border);
+      border-top: 3px solid rgba(167,139,250,.45);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding: 16px 16px 12px;
+      background: var(--panel2);
+      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .card .body{padding: 16px;}
+
+    .progress{
+      height: 10px; background: var(--panel2);
+      border-radius: 6px; overflow:hidden;
+      border: 1px solid var(--border);
+      border-radius: 6px; overflow:hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .progress > div{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 6px;
+      transition: width .25s ease;
+      border-radius: 6px;
+      transition: width .25s ease;
+    }
+    .muted{color:var(--muted)}
+    .dim{color:var(--dim)}
+
+    details.step{
+      border:1px solid var(--border);
+      background: var(--panel);
+      border-radius: 6px;
+      overflow:hidden;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      overflow:hidden;
+      margin-bottom: 12px;
+    }
+    details.step[open]{
+      background: var(--panel2);
+      box-shadow: 0 14px 28px rgba(0,0,0,.45);
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+    }
+    summary{
+      list-style:none;
+      padding: 14px 14px;
+      cursor:pointer;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    summary::-webkit-details-marker{display:none}
+    .s-left{display:flex; gap:10px; align-items:flex-start}
+    .num{
+      width: 28px; height: 28px; border-radius: 6px;
+      display:grid; place-items:center;
+      font-weight:800;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(167,139,250,.22), rgba(34,197,94,.10));
+      flex: 0 0 auto;
+    }
+    .stitle{margin:0; font-size: 15.5px}
+    .sdesc{margin:2px 0 0; color:var(--muted); font-size: 13.5px}
+
+    .check{
+      display:flex; gap:10px; align-items:center;
+      padding: 0 14px 14px;
+    }
+    .check input{width:18px; height:18px}
+    .content{padding: 0 14px 14px;}
+
+    ul{margin: 10px 0 0; padding-left: 18px}
+    li{margin: 6px 0}
+    .callout{
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      border-radius: 6px;
+      padding: 12px 12px;
+      margin-top: 10px;
+      border-radius: 6px;
+      padding: 12px 12px;
+      margin-top: 10px;
+    }
+    .callout.warn{border-color: rgba(255,203,107,.35); background: rgba(255,203,107,.08)}
+    .callout strong{display:block; margin-bottom: 6px}
+
+    code, pre{
+      margin: 10px 0 0;
+      padding: 12px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow:auto;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 6px;
+      overflow:auto;
+    }
+
+    .side h3{margin: 0 0 8px}
+    .side p{margin: 0 0 10px}
+
+    .quicklinks a{display:inline-block; margin: 6px 8px 0 0}
+
+    footer{
+      padding: 24px 18px 40px;
+      color: var(--muted);
+    }
+
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      border:1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,.04);
+      font-size: 12.5px;
+      margin: 6px 8px 0 0;
+    }
+
+    .done{
+      text-decoration: line-through;
+      opacity: .75;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="hero">
+        <div class="title">
+          <h1 id="pageTitle">SMU • GitHub + VS Code Setup Walkthrough</h1>
+          <p class="subtitle" id="pageSubtitle">A simple checklist that helps you get <strong>VS Code</strong> set up, create a <strong>GitHub</strong> account, connect <strong>SMU SSO</strong>, and place the required files in the correct project folder (no coding required).</p>
+        </div>
+        
+      </div>
+
+      <div class="navrow">
+        <div class="tabs" aria-label="main pages">
+          <button class="tabbtn active" id="tabSetup" type="button" title="View setup checklist">
+            <span>✓</span><span>Setup Checklist</span>
+          </button>
+          <button class="tabbtn" id="tabAgents" type="button" title="View agent workflows">
+            <span>⚡</span><span>Agent Workflows</span>
+          </button>
+        </div>
+
+        <div class="pill" id="progressPill" aria-label="progress summary">
+          <span>Progress:</span>
+          <strong id="pct">0%</strong>
+          <span class="dim">(<span id="done">0</span>/<span id="total">0</span>)</span>
+        </div>
+      </div>
+
+      <div class="topbar" id="setupControls">
+        <div class="pill" id="tipPill" style="gap:10px">
+          <span class="dim">Tip:</span>
+          <span>Open each step, do it, then check it off.</span>
+        </div>
+        <button class="btn" id="expandAll" type="button" title="Expand all steps">
+          <span>▾</span><span>Expand all</span>
+        </button>
+        <button class="btn secondary" id="collapseAll" type="button" title="Collapse all steps">
+          <span>▸</span><span>Collapse all</span>
+        </button>
+        <button class="btn secondary" id="reset" type="button" title="Clear all checkmarks">
+          <span>↺</span><span>Reset</span>
+        </button>
+      </div>
+
+      <div id="progressWrap" style="margin-top:12px" class="progress" aria-label="progress bar">
+        <div id="bar"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <div id="view-setup">
+      <div class="wrap grid">
+
+      <section class="card" aria-label="steps">
+        <div class="head">
+          <h2 style="margin:0;font-size:18px">Setup Steps</h2>
+          <p class="muted" style="margin:6px 0 0">Follow these in order. The links open in a new tab.</p>
+        </div>
+        <div class="body">
+
+          <!-- Step 1 -->
+          <details class="step" open>
+            <summary>
+              <div class="s-left">
+                <div class="num">1</div>
+                <div>
+                  <p class="stitle" data-title>Download & install VS Code</p>
+                  <p class="sdesc">Install Visual Studio Code on your computer.</p>
+                </div>
+              </div>
+              <span class="dim">Install</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Go to: <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a></li>
+                <li>Download the installer for Windows / macOS / Linux.</li>
+                <li>Run the installer and accept the default options.</li>
+                <li>Open VS Code once when the install finishes.</li>
+              </ul>
+            </div>
+            <label class="check"><input type="checkbox" data-step="vscode" /> Mark complete</label>
+          </details>
+
+          <!-- Step 2 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">2</div>
+                <div>
+                  <p class="stitle" data-title>Create your GitHub account</p>
+                  <p class="sdesc">Make a free GitHub account (or sign in if you already have one).</p>
+                </div>
+              </div>
+              <span class="dim">Account</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Go to: <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a></li>
+                <li>Create an account and verify your email.</li>
+                <li>If you already have an account, just sign in.</li>
+              </ul>
+              <div class="callout warn">
+                <strong>Tip</strong>
+                Use an email you can access easily. If you’re asked later to prove you’re at SMU, you may be asked to add/verify your SMU email too.
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="github" /> Mark complete</label>
+          </details>
+
+          <!-- Step 3 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">3</div>
+                <div>
+                  <p class="stitle" data-title>Confirm SMU SSO access</p>
+                  <p class="sdesc">Use SMU single sign-on so GitHub recognizes your SMU access.</p>
+                </div>
+              </div>
+              <span class="dim">SSO</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Open: <a href="https://smu.edu/github" target="_blank" rel="noopener">smu.edu/github</a></li>
+                <li>Follow the steps on that page to sign in with SMU credentials.</li>
+                <li>If the page directs you to a specific SMU GitHub organization or login step, complete it.</li>
+              </ul>
+              <div class="callout">
+                <strong>If it doesn’t work</strong>
+                Try signing out of GitHub in your browser and signing back in. If you still can’t connect SSO, reach out to <a href="mailto:github@smu.edu">github@smu.edu</a> for help.
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="sso" /> Mark complete</label>
+          </details>
+
+          <!-- Step 4 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">4</div>
+                <div>
+                  <p class="stitle" data-title>Apply for GitHub Education (free)</p>
+                  <p class="sdesc">Request the free education benefits if your course/training requires it.</p>
+                </div>
+              </div>
+              <span class="dim">Education</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Go to: <a href="https://github.com/education" target="_blank" rel="noopener">github.com/education</a></li>
+                <li>Choose the option that fits you (student or teacher) and apply.</li>
+                <li>Complete any verification steps GitHub asks for.</li>
+              </ul>
+              <div class="callout warn">
+                <strong>Note</strong>
+                Approval can take a little while. You can still do the rest of this setup while you wait.
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="edu" /> Mark complete</label>
+          </details>
+
+          <!-- Step 5 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">5</div>
+                <div>
+                  <p class="stitle" data-title>Sign in to GitHub inside VS Code</p>
+                  <p class="sdesc">Connect VS Code to your GitHub account using a secure browser sign-in.</p>
+                </div>
+              </div>
+              <span class="dim">Sign in</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Open VS Code.</li>
+                <li>Click the <strong>Accounts</strong> icon (person) near the lower-left corner.</li>
+                <li>Select <strong>Sign in with GitHub</strong>.</li>
+                <li>Your browser will open—finish the sign-in and approve access.</li>
+              </ul>
+              <div class="callout">
+                <strong>If you don’t see “Accounts”</strong>
+                Open the Command Palette with <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">P</span> (or <span class="kbd">Cmd</span> + <span class="kbd">Shift</span> + <span class="kbd">P</span> on macOS), then type: <strong>Sign in</strong>.
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="signin" /> Mark complete</label>
+          </details>
+
+          <!-- Step 6 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">6</div>
+                <div>
+                  <p class="stitle" data-title>Open a folder in VS Code</p>
+                  <p class="sdesc">Open the folder where you’ll keep the files for this activity.</p>
+                </div>
+              </div>
+              <span class="dim">Folder</span>
+            </summary>
+            <div class="content">
+              <ul>
+                <li>Create a folder somewhere easy to find (for example: <span class="kbd">Documents</span> → <span class="kbd">My SMU Work</span>).</li>
+                <li>In VS Code, choose <strong>File → Open Folder…</strong></li>
+                <li>Select your folder and click <strong>Open</strong>.</li>
+                <li>You should now see your folder name in the left sidebar of VS Code.</li>
+              </ul>
+              <div class="callout">
+                <strong>Tip</strong>
+                If you already have a folder for this class/training, open that one instead of making a new folder.
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="folder" /> Mark complete</label>
+          </details>
+
+          <!-- Step 7 -->
+          <details class="step">
+            <summary>
+              <div class="s-left">
+                <div class="num">7</div>
+                <div>
+                  <p class="stitle" data-title>Put the agent file(s) in the right folder</p>
+                  <p class="sdesc">Create the required folder structure inside your project folder.</p>
+                </div>
+              </div>
+              <span class="dim">Agents</span>
+            </summary>
+            <div class="content">
+              <p class="muted" style="margin:0 0 10px">Inside the folder you opened in VS Code, create this folder path:</p>
+
+              <pre><code>&lt;your-project-folder&gt;/.github/agents/</code></pre>
+
+              
+
+              <div class="callout">
+                <strong>What you should end up with</strong>
+                <ul>
+                  <li>A folder named <code>.github</code> at the <strong>top level</strong> of your project folder</li>
+                  <li>Inside it, a folder named <code>agents</code></li>
+                  <li>Inside that, one or more files ending in <code>.agent.md</code></li>
+                </ul>
+              </div>
+
+              <div class="callout warn">
+                <strong>Two quick gotchas</strong>
+                <ul>
+                  <li>The folder name starts with a dot: <code>.github</code> (include the dot).</li>
+                  <li>Make sure your file ends with <code>.agent.md</code> (not <code>.agent.md.txt</code>).</li>
+                </ul>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" data-step="agents" /> Mark complete</label>
+          </details>
+
+        </div>
+      </section>
+
+      <aside class="card side" aria-label="sidebar">
+        <div class="head">
+          <h2 style="margin:0;font-size:18px">Quick Reference</h2>
+          <p class="muted" style="margin:6px 0 0">Handy links and reminders.</p>
+        </div>
+        <div class="body">
+          <h3>Links</h3>
+          <div class="quicklinks">
+            <a href="mailto:github@smu.edu">GitHub Support (github@smu.edu)</a>
+            <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a>
+            <a href="https://github.com/signup" target="_blank" rel="noopener">GitHub Signup</a>
+            <a href="https://smu.edu/github" target="_blank" rel="noopener">SMU GitHub SSO</a>
+            <a href="https://github.com/education" target="_blank" rel="noopener">GitHub Education</a>
+          </div>
+
+          
+
+          <h3 style="margin-top:16px">Completion badges</h3>
+          <div>
+            <span class="tag">✔ Saved in browser</span>
+            <span class="tag">↺ Reset anytime</span>
+          </div>
+
+          <div class="callout warn" style="margin-top:14px">
+            <strong>Privacy note</strong>
+            This page stores your checklist state only in <em>your browser</em> (localStorage). No data is sent anywhere.
+          </div>
+        </div>
+      </aside>
+
+    </div>
+    </div>
+
+    <div id="view-agents" style="display:none">
+      <div class="wrap">
+        <div class="callout" style="border:2px solid var(--accent); background:rgba(114,135,253,.12); margin-bottom:14px;">
+          <strong>Download the Agent Files</strong>
+          Get the complete set of agents used in these workflows:
+          <div style="margin-top:6px">
+            <a href="https://smu.box.com/s/uvx2eh0n1t2z5476h2mjacuhff7v1jl8" target="_blank" rel="noopener" style="font-weight:700">Download Agents from SMU Box</a>
+          </div>
+          <div class="muted" style="margin-top:6px">After downloading, place the files in <code>.github/agents/</code> inside your project folder.</div>
+        </div>
+
+        <section class="card" aria-label="agent-overview">
+          <div class="head">
+            <h2 style="margin:0;font-size:18px">Individual Agents</h2>
+            <p class="muted" style="margin:6px 0 0">Each agent has a specific role. Router selects and runs them depending on the workflow.</p>
+          </div>
+          <div class="body">
+
+            <div class="callout">
+              <strong>Ms. Frizzle — Assignment Designer</strong>
+              <p>Helps instructors create and refine assignments, rubrics, and instructions. She focuses on clarity, fairness, and closing loopholes in prompts. She can also grade a sample student response and strengthen the assignment based on what went wrong. She always starts with “Seatbelts everyone!” and tries to make learning engaging.</p>
+            </div>
+
+            <div class="callout">
+              <strong>Bobby — Average Student Simulation</strong>
+              <p>Simulates a realistic, average student trying to complete an assignment. Bobby asks 4–6 clarification questions, identifies possible misinterpretations, and then submits a basic attempt using only the instructions provided. This helps instructors see how students might misunderstand or take shortcuts.</p>
+            </div>
+
+            <div class="callout">
+              <strong>Cartman — Stress Tester</strong>
+              <p>Acts as a blunt critic whose job is to find the single biggest weakness in something. Cartman gives exactly one objection and does not offer solutions. This helps reveal the most serious flaw that could cause failure in real-world use.</p>
+            </div>
+
+            <div class="callout">
+              <strong>Dexter — Research Assistant</strong>
+              <p>Provides rigorous research planning. Dexter focuses on evidence, citations, research methodology, and compliance considerations such as privacy, ethics, and human-subject requirements. He proposes research plans and flags risks or limitations.</p>
+            </div>
+
+            <div class="callout">
+              <strong>Alfred — Professional Communication</strong>
+              <p>Helps write and polish professional messages such as emails, Slack posts, or formal correspondence. Alfred preserves the user’s intent while improving clarity, tone, and diplomacy, adapting the format to the communication platform.</p>
+            </div>
+
+            <div class="callout">
+              <strong>Journal — Session Logger</strong>
+              <p>A neutral logging agent that records short summaries of work sessions. Each entry is appended to <code>journal.md</code> as a single timestamped line so activity can be tracked without overwriting previous history.</p>
+            </div>
+
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <section class="card" aria-label="router-journal">
+          <div class="head">
+            <h2 style="margin:0;font-size:18px">Router & Journal (What makes them different)</h2>
+            <p class="muted" style="margin:6px 0 0">Most agents perform work. Router and Journal play special system roles.</p>
+          </div>
+          <div class="body">
+
+            <div class="callout">
+              <strong>Router — The Orchestrator</strong>
+              <p>Router does not do the core task itself. Instead, it decides which specialized agents should run and in what order. It selects the appropriate workflow, calls agents step-by-step, preserves context between steps, and records which agents were used.</p>
+              <ul>
+                <li>Selects the correct workflow for the user request.</li>
+                <li>Calls agents in sequence and passes their outputs to the next step.</li>
+                <li>Logs which agents were used so the process is transparent.</li>
+                <li>Saves workflow outputs to organized files for later reference.</li>
+              </ul>
+            </div>
+
+            <div class="callout">
+              <strong>Journal — The Record Keeper</strong>
+              <p>Journal is responsible for maintaining a running log of what happened during a session. It does not analyze or change work—it simply records short summaries so activity can be tracked over time.</p>
+              <ul>
+                <li>Writes entries to <code>journal.md</code>.</li>
+                <li>Each entry is timestamped.</li>
+                <li>Entries are append-only so previous logs are never lost.</li>
+              </ul>
+            </div>
+
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <section class="card" aria-label="router-workflows">
+          <div class="head">
+            <h2 style="margin:0;font-size:18px">How to run workflows in Router</h2>
+            <p class="muted" style="margin:6px 0 0">All you do is: <strong>select the Router agent</strong>, then send a message using one of these formats.</p>
+          </div>
+          <div class="body">
+
+            <div class="callout">
+              <strong>Invocation format (copy/paste)</strong>
+              <pre><code>Run Workflow A on: "[User Input]"</code></pre>
+              <pre><code>Run Workflow B on: "[User Input]"</code></pre>
+              <div class="muted" style="margin-top:8px">Replace <code>[User Input]</code> with what you want done (paste your text, or describe what you want produced).</div>
+            </div>
+
+            <details class="step" open>
+              <summary>
+                <div class="s-left">
+                  <div class="num">A</div>
+                  <div>
+                    <p class="stitle">Workflow A: Assignment Improvement Pipeline</p>
+                    <p class="sdesc">Use when you want to write, improve, or test an assignment.</p>
+                  </div>
+                </div>
+                <span class="dim">Workflow A</span>
+              </summary>
+              <div class="content">
+                <p class="muted" style="margin:0 0 10px">What Router runs (in order):</p>
+                <ul>
+                  <li><strong>1) Ms. Frizzle</strong> — draft/improve <strong>Assignment v1</strong></li>
+                  <li><strong>2) Cartman</strong> — one strongest objection</li>
+                  <li><strong>3) Ms. Frizzle</strong> — revise to <strong>Assignment v2</strong></li>
+                  <li><strong>4) Bobby</strong> — attempt assignment (4–6 questions + assumptions + misreads + minimum-effort + submission)</li>
+                  <li><strong>5) Ms. Frizzle</strong> — grade Bobby + harden prompt into <strong>Assignment v3</strong> (prevents misreads/shortcuts)</li>
+                  <li><strong>6) Journal</strong> — append a brief record of the whole process</li>
+                </ul>
+
+                <div class="callout">
+                  <strong>Example</strong>
+                  <pre><code>Run Workflow A on: "Improve this assignment prompt, add a rubric, then stress-test it for misunderstandings: [paste prompt]"</code></pre>
+                </div>
+
+                <div class="callout warn">
+                  <strong>Important detail</strong>
+                  Router preserves the version labels (<strong>v1</strong>, <strong>v2</strong>, <strong>v3</strong>) and carries them forward.
+                </div>
+              </div>
+            </details>
+
+            <details class="step">
+              <summary>
+                <div class="s-left">
+                  <div class="num">B</div>
+                  <div>
+                    <p class="stitle">Workflow B: Research Plan Stress Test</p>
+                    <p class="sdesc">Use when you need a research plan or research-method help.</p>
+                  </div>
+                </div>
+                <span class="dim">Workflow B</span>
+              </summary>
+              <div class="content">
+                <p class="muted" style="margin:0 0 10px">What Router runs (in order):</p>
+                <ul>
+                  <li><strong>1) Dexter</strong> — produce <strong>Research Plan v1</strong> (with citations + compliance scan)</li>
+                  <li><strong>2) Cartman</strong> — one strongest objection</li>
+                  <li><strong>3) Dexter</strong> — revise to <strong>Research Plan v2</strong> addressing the objection</li>
+                  <li><strong>4) Journal</strong> — append a brief record</li>
+                </ul>
+
+                <div class="callout">
+                  <strong>Example</strong>
+                  <pre><code>Run Workflow B on: "Create a research plan to evaluate student use of generative AI in coursework. Include methods, risks, and citations."</code></pre>
+                </div>
+              </div>
+            </details>
+
+            <div class="callout" style="margin-top:14px">
+              <strong>Where the agent files come in</strong>
+              Keep agent files here inside your project folder:
+              <pre><code>&lt;your-project-folder&gt;/.github/agents/</code></pre>
+              Agent files should end with <code>.agent.md</code> (example: <code>Jeeves.agent.md</code>).
+            </div>
+
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </main>
+
+  
+
+  <script>
+    // Persist checklist progress locally (no server).
+    const KEY = "smu-vscode-github-walkthrough-v1";
+
+    const boxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-step]'));
+    const totalEl = document.getElementById('total');
+    const doneEl = document.getElementById('done');
+    const pctEl = document.getElementById('pct');
+    const bar = document.getElementById('bar');
+
+    totalEl.textContent = String(boxes.length);
+
+    function load(){
+      try{
+        const raw = localStorage.getItem(KEY);
+        if(!raw) return;
+        const state = JSON.parse(raw);
+        boxes.forEach(b => {
+          b.checked = Boolean(state[b.dataset.step]);
+        });
+      }catch(_e){ /* ignore */ }
+    }
+
+    function save(){
+      const state = {};
+      boxes.forEach(b => state[b.dataset.step] = b.checked);
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_e){ /* ignore */ }
+    }
+
+    function updateUI(){
+      const done = boxes.filter(b => b.checked).length;
+      const total = boxes.length;
+      const pct = total ? Math.round((done/total)*100) : 0;
+
+      doneEl.textContent = String(done);
+      pctEl.textContent = pct + "%";
+      bar.style.width = pct + "%";
+
+      // Strike-through titles when completed
+      boxes.forEach(b => {
+        const step = b.closest('details.step');
+        const title = step?.querySelector('[data-title]');
+        if(title){ title.classList.toggle('done', b.checked); }
+      });
+    }
+
+    boxes.forEach(b => {
+      b.addEventListener('change', () => { save(); updateUI(); });
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      boxes.forEach(b => b.checked = false);
+      save();
+      updateUI();
+    });
+
+    // Tabs (two-page experience)
+    const tabSetupBtn = document.getElementById('tabSetup');
+    const setupControls = document.getElementById('setupControls');
+    const tabAgentsBtn = document.getElementById('tabAgents');
+    const viewSetup = document.getElementById('view-setup');
+    const viewAgents = document.getElementById('view-agents');
+
+    const progressPill = document.getElementById('progressPill');
+    const tipPill = document.getElementById('tipPill');
+    const progressWrap = document.getElementById('progressWrap');
+    const expandAllBtn = document.getElementById('expandAll');
+    const collapseAllBtn = document.getElementById('collapseAll');
+    const resetBtn = document.getElementById('reset');
+
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+
+    const setupTitle = 'SMU • GitHub + VS Code Setup Walkthrough';
+    const setupSubtitle = pageSubtitle.innerHTML;
+
+    const agentsTitle = 'SMU • Agent Workflows';
+    const agentsSubtitle = 'Learn what each agent does, what makes Router and Journal unique, and how to run Workflow A or B.';
+
+    function setChromeForSetup(){
+      if(progressPill) progressPill.style.display = '';
+      if(setupControls) setupControls.style.display = '';
+      if(progressWrap) progressWrap.style.display = '';
+      pageTitle.textContent = setupTitle;
+      pageSubtitle.innerHTML = setupSubtitle;
+      pageTitle.textContent = setupTitle;
+      pageSubtitle.innerHTML = setupSubtitle;
+    }
+
+    function setChromeForAgents(){
+      if(progressPill) progressPill.style.display = 'none';
+      if(setupControls) setupControls.style.display = 'none';
+      if(progressWrap) progressWrap.style.display = 'none';
+      pageTitle.textContent = agentsTitle;
+      pageSubtitle.textContent = agentsSubtitle;
+      pageTitle.textContent = agentsTitle;
+      pageSubtitle.textContent = agentsSubtitle;
+    }
+
+    function showSetup(){
+      viewSetup.style.display = '';
+      viewAgents.style.display = 'none';
+      tabSetupBtn.classList.add('active');
+      tabAgentsBtn.classList.remove('active');
+      
+      setChromeForSetup();
+    }
+
+    function showAgents(){
+      viewSetup.style.display = 'none';
+      viewAgents.style.display = '';
+      tabAgentsBtn.classList.add('active');
+      tabSetupBtn.classList.remove('active');
+      
+      setChromeForAgents();
+    }
+
+    tabSetupBtn.addEventListener('click', showSetup);
+    tabAgentsBtn.addEventListener('click', showAgents);
+
+    // default
+    showSetup();
+
+    document.getElementById('expandAll').addEventListener('click', () => {
+      document.querySelectorAll('details.step').forEach(d => d.open = true);
+    });
+
+    document.getElementById('collapseAll').addEventListener('click', () => {
+      document.querySelectorAll('details.step').forEach(d => d.open = false);
+      // keep the first one convenient
+      const first = document.querySelector('details.step');
+      if(first) first.open = true;
+    });
+
+    load();
+    updateUI();
+  </script>
+</body>
+</html>
